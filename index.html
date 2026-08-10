@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M2MJ · MBTI Step II Modified By Jingus</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <h1>M2MJ</h1>
+        <p>MBTI step II Modified by Jingus</p>
+        <div id="progress-wrapper">
+            <span id="progress-text">0 / 80</span>
+            <progress id="progress-bar" max="80" value="0"></progress>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===== 欢迎封面 ===== -->
+        <div id="welcome-container">
+            <div class="welcome-card">
+                <h1>M2MJ</h1>
+                <p class="subtitle">MBTI Step II Modified by Jingus</p>
+
+                <div class="welcome-section">
+                    <p>MBTI 和荣格八维的理论，在今天已经不算小众了。它被广泛讨论，也广泛被批评——<strong>二分法太简单、描述太笼统、容易被滥用</strong>。</p>
+                    <p>我倒不想为它辩解什么，毕竟一个理论的深度和广度只有那么多，不该要求它给出超出它能力范围的解答。</p>
+                    <p>但我一直想做一个“我觉得更好”的测试。</p>
+                    <p>于是就有了 <strong>M2MJ</strong>。</p>
+                </div>
+
+                <div class="welcome-section">
+                    <h3>关于装修</h3>
+                    <p>装修是我自己搭配的，希望你在测试的过程中，能保持一份舒适的心情。</p>
+                </div>
+
+                <div class="welcome-section">
+                    <h3>关于题目</h3>
+                    <p>题目是我自己筛选和修改的，尽量让语言保持温和与平衡。请你<strong>真诚地回答问题</strong>。</p>
+                </div>
+
+                <div class="welcome-section">
+                    <h3>关于报告</h3>
+                    <p>报告会有一点长，但它是根据每个人的测试数据实时生成的。希望看结果的你，能有耐心把它看完。</p>
+                </div>
+
+                <div class="welcome-section">
+                    <h3>关于理论</h3>
+                    <p>理论是我自己思考的。大致就是在 MBTI Step II 的基础上，引入了“<strong>相对</strong>”的概念。</p>
+                    <p>这大概可以帮助你回答那个常见的问题：</p>
+                    <blockquote>“我他妈竟然跟他是一样的？”</blockquote>
+                </div>
+
+                <div class="welcome-section">
+                    <h3>关于隐私</h3>
+                    <p><strong>完全不用担心隐私泄露的问题。</strong></p>
+                    <p>因为我压根就不会存储数据。你所填写的所有内容，都在一个 HTML 文件里完成，所有数据只存在于你的本地浏览器中。<br>退出或刷新，就没有了。</p>
+                </div>
+
+                <div class="welcome-divider"></div>
+
+                <div class="welcome-section">
+                    <h3>接下来，开始做题吧</h3>
+                    <p>我知道你们都是学过“辩证法”的能人，所以我给出一点建议：</p>
+                    <p><strong>推荐的选择标准如下</strong></p>
+                    <p>对于每道题，请判断你<strong>更认同前面的说法</strong>，还是<strong>更认同后面的说法</strong>，然后选择对应的位置：</p>
+                    <ul style="list-style: none; padding-left: 0; font-size: 0.95rem; line-height: 1.8;">
+                        <li><strong>+3 / -3</strong>：是的，没错，就是这样。</li>
+                        <li><strong>+2 / -2</strong>：差不多是这样的，可是……</li>
+                        <li><strong>+1 / -1</strong>：……但是……</li>
+                        <li><strong>0</strong>：如果非必要，最好不要选。</li>
+                    </ul>
+                    <p>记住：<strong>你的选择不需要向任何人解释，也不需要考虑“正常人应该怎么选”。</strong><br>你只需要诚实地面对自己。有高有低，才能展示更多细节。</p>
+                </div>
+
+                <button id="start-btn">开始测试</button>
+                <p class="footnote">预计用时 8-12 分钟 · 请如实作答</p>
+            </div>
+        </div>
+        <div id="question-container"></div>
+    </main>
+
+    <div id="result-container" style="display: none;"></div>
+
+    <footer>
+        <div id="nav-buttons">
+            <button id="prev-btn">prev</button>
+            <button id="submit-btn" style="visibility: hidden;">submit</button>
+            <button id="next-btn">next</button>
+        </div>
+        <p>© 2026 M2MJ — MBTI step II Modified by Jingus</p>
+    </footer>
+
+    <script src="questions.js"></script>
+    <script src="meta.js"></script>
+
+    <script src="shuffle.js"></script>
+    <script src="render.js"></script>
+    <script src="calculate.js"></script>
+    <script src="report.js"></script>
+
+    <script>
+        let currentIndex = 0;
+        const answers = new Array(questions.length).fill(null);
+        let shuffledOrder = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            shuffledOrder = generateShuffledOrder(questions.length);
+
+            // 默认显示封面，隐藏答题区和结果区
+            document.getElementById('welcome-container').style.display = 'block';
+            document.getElementById('question-container').style.display = 'none';
+            document.getElementById('result-container').style.display = 'none';
+            document.getElementById('nav-buttons').style.display = 'none';
+            document.getElementById('submit-btn').style.visibility = 'hidden';
+            document.getElementById('progress-wrapper').style.display = 'none';
+
+            // 点击“开始测试”
+            document.getElementById('start-btn').addEventListener('click', function() {
+                document.getElementById('welcome-container').style.display = 'none';
+                document.getElementById('question-container').style.display = 'block';
+                document.getElementById('nav-buttons').style.display = 'flex';
+                document.getElementById('progress-wrapper').style.display = 'block';
+                document.getElementById('submit-btn').style.visibility = 'hidden';
+
+                answers.fill(null);
+                currentIndex = 0;
+                renderQuestions(0);
+
+                const container = document.getElementById('question-container');
+                container.addEventListener('change', handleOptionChange);
+            });
+
+            // 上一题
+            document.getElementById('prev-btn').addEventListener('click', function() {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    renderQuestions(currentIndex);
+                } else {
+                    alert('Already the first one!');
+                }
+            });
+
+            // 下一题
+            document.getElementById('next-btn').addEventListener('click', function() {
+                if (currentIndex < questions.length - 1) {
+                    currentIndex++;
+                    renderQuestions(currentIndex);
+                } else {
+                    alert('Already the last one!');
+                }
+            });
+
+            // 提交
+            document.getElementById('submit-btn').addEventListener('click', function() {
+                const hasNull = answers.some(a => a === null);
+                if (hasNull) {
+                    alert('Return, complete the check, please.');
+                    return;
+                }
+
+                const data = calculateScores();
+                console.log('计算数据：', data);
+
+                document.getElementById('question-container').style.display = 'none';
+                document.getElementById('nav-buttons').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'none';
+                document.getElementById('progress-wrapper').style.display = 'none';
+                document.getElementById('result-container').style.display = 'block';
+
+                renderReport(data);
+            });
+        });
+    </script>
+</body>
+</html>
